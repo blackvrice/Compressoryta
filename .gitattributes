@@ -1,0 +1,8 @@
+# 저장소는 LF. Windows 배치 파일만 CRLF (cmd 는 LF 배치 파일을 잘못 해석한다). 셸 스크립트는 Docker/Linux 에서 쓰이므로 항상 LF.
+* text=auto eol=lf
+*.cmd text eol=crlf
+*.bat text eol=crlf
+*.sh text eol=lf
+*.png binary
+*.zip binary
+*.gz binary
