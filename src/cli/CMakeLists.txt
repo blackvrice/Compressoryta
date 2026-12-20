@@ -1,0 +1,13 @@
+add_executable(compressoryta_cli main.cpp)
+set_target_properties(compressoryta_cli PROPERTIES OUTPUT_NAME compressoryta-cli)
+target_link_libraries(compressoryta_cli PRIVATE Compressoryta::Compressoryta compressoryta_warnings)
+if(COMPRESSORYTA_INSTALL)
+    install(TARGETS compressoryta_cli RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR} COMPONENT cli)
+endif()
+
+# 설치된 CLI 가 패키지의 lib/ 에서 공유 라이브러리를 찾도록 (Linux · macOS)
+if(APPLE)
+    set_target_properties(compressoryta_cli PROPERTIES INSTALL_RPATH "@loader_path/../${CMAKE_INSTALL_LIBDIR}")
+elseif(UNIX)
+    set_target_properties(compressoryta_cli PROPERTIES INSTALL_RPATH "$ORIGIN/../${CMAKE_INSTALL_LIBDIR}")
+endif()

@@ -1,0 +1,61 @@
+{
+  "format": 1,
+  "comment": "Compressoryta 0.1.0 vendored third-party sources. Pinned to exact upstream tags/commits. Update = replace the directory from the tag below, update this file, THIRD_PARTY_NOTICES.md and docs/Dependencies.md, then rerun all tests (tests/interop included).",
+  "dependencies": [
+    {
+      "name": "LZ4",
+      "version": "1.11.1",
+      "repository": "https://github.com/lz4/lz4",
+      "tag": "v1.11.1",
+      "commit": "aa4647fad575d01a874aaaadcdbe8e6a40e072f5",
+      "license": "BSD-2-Clause",
+      "licenseFile": "third_party/lz4/LICENSE",
+      "files": "lib/lz4.c lz4.h lz4hc.c lz4hc.h lz4frame.c lz4frame.h lz4frame_static.h xxhash.c xxhash.h LICENSE",
+      "usedFor": "LZ4 Block, LZ4 Frame, LZ4 HC levels"
+    },
+    {
+      "name": "Zstandard",
+      "version": "1.6.0",
+      "repository": "https://github.com/facebook/zstd",
+      "tag": "v1.6.0",
+      "commit": "916e8e70b33317d469a41ee837e47317807815c8",
+      "license": "BSD-3-Clause OR GPL-2.0-only (Compressoryta uses it under BSD-3-Clause)",
+      "licenseFile": "third_party/zstd/LICENSE",
+      "files": "LICENSE COPYING lib/zstd.h lib/zstd_errors.h lib/zdict.h lib/common lib/compress lib/decompress",
+      "usedFor": "Zstandard frames (compression, decompression, streaming)"
+    },
+    {
+      "name": "zlib",
+      "version": "1.4",
+      "repository": "https://github.com/madler/zlib",
+      "tag": "v1.4",
+      "commit": "99623ef7097352da7993ba614161fd6a311e046e",
+      "license": "Zlib",
+      "licenseFile": "third_party/zlib/LICENSE",
+      "files": "LICENSE README adler32.c compress.c crc32.c crc32.h deflate.c deflate.h infback.c inffast.c inffast.h inffixed.h inflate.c inflate.h inftrees.c inftrees.h trees.c trees.h uncompr.c zconf.h zlib.h zutil.c zutil.h gzguts.h",
+      "usedFor": "Raw DEFLATE, zlib, gzip"
+    },
+    {
+      "name": "xxHash",
+      "version": "0.8.4",
+      "repository": "https://github.com/Cyan4973/xxHash",
+      "tag": "v0.8.4",
+      "commit": "c87183a77d67f7d37e3d2d1b7eaac5e7c695e4f0",
+      "license": "BSD-2-Clause",
+      "licenseFile": "third_party/xxhash/LICENSE",
+      "files": "xxhash.h LICENSE",
+      "usedFor": "XXH32, XXH64, XXH3-64 checksums (header-only, compiled privately into src/checksum/Checksum.cpp)"
+    },
+    {
+      "name": "doctest",
+      "version": "2.5.3",
+      "repository": "https://github.com/doctest/doctest",
+      "tag": "v2.5.3",
+      "commit": "2d0a9359a60c51affe2a9bebb1be1dca47868151",
+      "license": "MIT",
+      "licenseFile": "tests/third_party/doctest/LICENSE.txt",
+      "files": "doctest/doctest.h LICENSE.txt",
+      "usedFor": "Unit tests only (not linked into the SDK, not distributed in packages)"
+    }
+  ]
+}

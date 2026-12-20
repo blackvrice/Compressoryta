@@ -1,0 +1,65 @@
+# 컴파일러 설정 — 다른 자체 SDK (Axiontela · Imagoryta) 와 같은 기준 (C++23 · 경고 · 런타임 · 새니타이저).
+if(NOT CMAKE_CXX_STANDARD)
+    set(CMAKE_CXX_STANDARD 23)
+endif()
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+set(CMAKE_CXX_SCAN_FOR_MODULES OFF)
+if(NOT CMAKE_C_STANDARD)
+    set(CMAKE_C_STANDARD 11) # 서드파티 C 소스 · C ABI 시험 · 예제 (C11)
+endif()
+set(CMAKE_DEBUG_POSTFIX d)
+
+# 다른 자체 SDK 패키지와 같은 MSVC 런타임 (/MD) — 섞으면 링크가 깨진다
+option(COMPRESSORYTA_MSVC_STATIC_RUNTIME "Use the static MSVC runtime (/MT)" OFF)
+if(COMPRESSORYTA_MSVC_STATIC_RUNTIME)
+    set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+else()
+    set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>DLL")
+endif()
+
+# 정적 라이브러리도 PIC 로 — 소비자가 자기 공유 라이브러리에 링크할 수 있다 (Linux · macOS)
+set(CMAKE_POSITION_INDEPENDENT_CODE ON)
+if(COMPRESSORYTA_BUILD_SHARED)
+    if(NOT CMAKE_RUNTIME_OUTPUT_DIRECTORY)
+        # 시험 · 예제 실행 파일이 DLL 을 찾도록 한 폴더에 모은다
+        set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${PROJECT_BINARY_DIR}/bin")
+    endif()
+endif()
+
+add_library(compressoryta_warnings INTERFACE)
+if(MSVC)
+    target_compile_options(compressoryta_warnings INTERFACE
+        $<$<COMPILE_LANGUAGE:CXX>:/W4 /permissive- /Zc:__cplusplus /Zc:preprocessor>
+        $<$<COMPILE_LANGUAGE:C>:/W4>)
+    if(COMPRESSORYTA_WARNINGS_AS_ERRORS)
+        target_compile_options(compressoryta_warnings INTERFACE /WX)
+    endif()
+else()
+    target_compile_options(compressoryta_warnings INTERFACE -Wall -Wextra -Wpedantic -Wshadow
+        $<$<COMPILE_LANGUAGE:CXX>:-Wnon-virtual-dtor -Wold-style-cast -Woverloaded-virtual>
+        # 옵션 구조체는 일부 필드만 지정하는 designated initializer 로 쓰도록 설계됐다 (나머지는 기본 멤버 초기화자)
+        -Wno-missing-field-initializers)
+    include(CheckCXXCompilerFlag)
+    check_cxx_compiler_flag(-Wmissing-designated-field-initializers CMPR_HAS_WMISSING_DESIGNATED)
+    if(CMPR_HAS_WMISSING_DESIGNATED)
+        target_compile_options(compressoryta_warnings INTERFACE
+            $<$<COMPILE_LANGUAGE:CXX>:-Wno-missing-designated-field-initializers>)
+    endif()
+    if(COMPRESSORYTA_WARNINGS_AS_ERRORS)
+        target_compile_options(compressoryta_warnings INTERFACE -Werror)
+    endif()
+endif()
+if(MSVC)
+    add_compile_options(/utf-8)
+endif()
+
+if(COMPRESSORYTA_ENABLE_SANITIZERS)
+    if(MSVC)
+        add_compile_options(/fsanitize=address)
+        add_compile_definitions(_DISABLE_VECTOR_ANNOTATION _DISABLE_STRING_ANNOTATION)
+    else()
+        add_compile_options(-fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=all)
+        add_link_options(-fsanitize=address,undefined)
+    endif()
+endif()

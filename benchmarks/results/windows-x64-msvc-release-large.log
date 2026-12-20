@@ -1,0 +1,12 @@
+﻿text          64MB   lz4        L0     67108864 ->   31805171  ratio    2.110  save   52.61%  C     594.8 MiB/s  D    2132.9 MiB/s  C-P99  109716.0us  mem   147880
+text          64MB   zstd       L3     67108864 ->   17278302  ratio    3.884  save   74.25%  C     264.4 MiB/s  D     846.6 MiB/s  C-P99  248568.6us  mem  1303600
+text          64MB   gzip       L6     67108864 ->   16516257  ratio    4.063  save   75.39%  C      11.6 MiB/s  D     457.9 MiB/s  C-P99 5576203.4us  mem   268144
+text          256MB  lz4        L0    268435456 ->  127203642  ratio    2.110  save   52.61%  C     572.0 MiB/s  D    2277.7 MiB/s  C-P99  456273.9us  mem   147880
+text          256MB  zstd       L3    268435456 ->   69105137  ratio    3.884  save   74.26%  C     251.8 MiB/s  D     820.3 MiB/s  C-P99 1062322.9us  mem  1303600
+text          256MB  gzip       L6    268435456 ->   66061052  ratio    4.063  save   75.39%  C      11.3 MiB/s  D     443.9 MiB/s  C-P99 22706662.9us  mem   268144
+random        64MB   lz4        L0     67108864 ->   67112979  ratio    1.000  save   -0.01%  C    2267.0 MiB/s  D    3648.8 MiB/s  C-P99   31926.6us  mem   147880
+random        64MB   zstd       L3     67108864 ->   67110410  ratio    1.000  save   -0.00%  C    1996.4 MiB/s  D    3657.7 MiB/s  C-P99   33216.3us  mem  1303600
+random        64MB   gzip       L6     67108864 ->   67129357  ratio    1.000  save   -0.03%  C      39.6 MiB/s  D    1845.8 MiB/s  C-P99 1630432.7us  mem   268144
+random        256MB  lz4        L0    268435456 ->  268451859  ratio    1.000  save   -0.01%  C    2332.0 MiB/s  D    3629.9 MiB/s  C-P99  113457.8us  mem   147880
+random        256MB  zstd       L3    268435456 ->  268441610  ratio    1.000  save   -0.00%  C    2131.2 MiB/s  D    3599.4 MiB/s  C-P99  121748.0us  mem  1303600
+random        256MB  gzip       L6    268435456 ->  268517359  ratio    1.000  save   -0.03%  C      39.6 MiB/s  D    1833.3 MiB/s  C-P99 6572057.1us  mem   268144

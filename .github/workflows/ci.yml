@@ -1,0 +1,152 @@
+# Compressoryta CI. 이 저장소에서 아직 GitHub Actions 로 실행된 적이 없다 (docs/Compatibility.md: UNVERIFIED).
+# 빌드 검증과 실행 검증을 나눈다: build 단계 실패와 test 단계 실패가 따로 보인다.
+name: ci
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    name: windows / ${{ matrix.preset }} / ${{ matrix.config }}
+    runs-on: windows-2022
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { preset: windows-msvc, config: debug }
+          - { preset: windows-msvc, config: release }
+          - { preset: windows-msvc-shared, config: debug }
+          - { preset: windows-msvc-shared, config: release }
+          - { preset: windows-msvc-minimal, config: debug }
+          - { preset: windows-msvc-asan, config: debug }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ilammy/msvc-dev-cmd@v1
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.14" }
+      - name: Configure
+        run: cmake --preset ${{ matrix.preset }}
+      - name: Build
+        run: cmake --build --preset ${{ matrix.preset }}-${{ matrix.config }}
+      - name: Test (unit, interop, C ABI, fuzz smoke, CLI, examples)
+        run: ctest --preset ${{ matrix.preset }}-${{ matrix.config }} --output-on-failure
+
+  windows-package:
+    name: windows / package + consumer (${{ matrix.preset }})
+    runs-on: windows-2022
+    strategy:
+      fail-fast: false
+      matrix:
+        preset: [windows-msvc, windows-msvc-shared]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ilammy/msvc-dev-cmd@v1
+      - run: cmake --preset ${{ matrix.preset }}
+      - run: cmake --build --preset ${{ matrix.preset }}-debug
+      - run: cmake --build --preset ${{ matrix.preset }}-release
+      - name: Package
+        run: cmake -DPRESET=${{ matrix.preset }} -P tools/package.cmake
+      - name: External consumer test
+        shell: pwsh
+        run: |
+          $pkg = Get-ChildItem out/packages -Directory | Select-Object -First 1
+          cmake "-DPACKAGE_DIR=$($pkg.FullName)" -P tools/test_consumer.cmake
+      - uses: actions/upload-artifact@v4
+        with:
+          name: package-${{ matrix.preset }}
+          path: |
+            out/packages/*.zip
+            out/packages/*.sha256
+
+  linux:
+    name: linux / ${{ matrix.preset }} / ${{ matrix.config }}
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { preset: linux-gcc, config: debug }
+          - { preset: linux-gcc, config: release }
+          - { preset: linux-gcc-shared, config: release }
+          - { preset: linux-clang, config: debug }
+          - { preset: linux-clang-asan, config: debug }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build g++-14 clang-18 libclang-rt-18-dev zstd lz4 gzip
+          sudo update-alternatives --install /usr/bin/g++ g++ /usr/bin/g++-14 100
+          sudo update-alternatives --install /usr/bin/gcc gcc /usr/bin/gcc-14 100
+          sudo update-alternatives --install /usr/bin/clang++ clang++ /usr/bin/clang++-18 100
+          sudo update-alternatives --install /usr/bin/clang clang /usr/bin/clang-18 100
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.14" }
+      - run: cmake --preset ${{ matrix.preset }}
+      - run: cmake --build --preset ${{ matrix.preset }}-${{ matrix.config }}
+      - run: ctest --preset ${{ matrix.preset }}-${{ matrix.config }} --output-on-failure
+
+  linux-package:
+    name: linux / package + consumer (${{ matrix.preset }})
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        preset: [linux-gcc, linux-gcc-shared]
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo apt-get update && sudo apt-get install -y ninja-build g++-14
+          sudo update-alternatives --install /usr/bin/g++ g++ /usr/bin/g++-14 100
+          sudo update-alternatives --install /usr/bin/gcc gcc /usr/bin/gcc-14 100
+      - run: cmake --preset ${{ matrix.preset }}
+      - run: cmake --build --preset ${{ matrix.preset }}-release
+      - run: cmake -DPRESET=${{ matrix.preset }} -DCONFIGS=Release -P tools/package.cmake
+      - run: cmake -DPACKAGE_DIR=$(ls -d out/packages/*/ | head -1) -DCONFIGS=Release -P tools/test_consumer.cmake
+      - uses: actions/upload-artifact@v4
+        with:
+          name: package-${{ matrix.preset }}
+          path: |
+            out/packages/*.tar.gz
+            out/packages/*.sha256
+
+  macos:
+    name: macos / ${{ matrix.config }}
+    runs-on: macos-15
+    strategy:
+      fail-fast: false
+      matrix:
+        config: [debug, release]
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install ninja zstd lz4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.14" }
+      - run: cmake --preset macos-clang
+      - run: cmake --build --preset macos-clang-${{ matrix.config }}
+      - name: Test
+        if: matrix.config == 'debug'
+        run: ctest --preset macos-clang-debug --output-on-failure
+
+  release:
+    name: release packages
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [windows, windows-package, linux, linux-package, macos]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: dist, pattern: "package-*", merge-multiple: true }
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*

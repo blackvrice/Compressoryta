@@ -1,0 +1,112 @@
+{
+  "version": 6,
+  "cmakeMinimumRequired": { "major": 3, "minor": 28, "patch": 0 },
+  "configurePresets": [
+    {
+      "name": "base",
+      "hidden": true,
+      "generator": "Ninja Multi-Config",
+      "binaryDir": "${sourceDir}/build/${presetName}",
+      "installDir": "${sourceDir}/out/install/${presetName}",
+      "cacheVariables": { "CMAKE_EXPORT_COMPILE_COMMANDS": "ON", "COMPRESSORYTA_WARNINGS_AS_ERRORS": "ON" }
+    },
+    {
+      "name": "windows-msvc",
+      "displayName": "Windows x64 / MSVC / static (Developer environment)",
+      "inherits": "base",
+      "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Windows" },
+      "cacheVariables": { "CMAKE_C_COMPILER": "cl", "CMAKE_CXX_COMPILER": "cl" },
+      "architecture": { "value": "x64", "strategy": "external" }
+    },
+    {
+      "name": "windows-msvc-shared",
+      "displayName": "Windows x64 / MSVC / shared",
+      "inherits": "windows-msvc",
+      "cacheVariables": { "COMPRESSORYTA_BUILD_SHARED": "ON", "COMPRESSORYTA_BUILD_STATIC": "OFF" }
+    },
+    {
+      "name": "windows-msvc-asan",
+      "displayName": "Windows x64 / MSVC / AddressSanitizer",
+      "inherits": "windows-msvc",
+      "cacheVariables": { "COMPRESSORYTA_ENABLE_SANITIZERS": "ON", "COMPRESSORYTA_BUILD_BENCHMARKS": "OFF" }
+    },
+    {
+      "name": "windows-msvc-minimal",
+      "displayName": "Windows x64 / MSVC / Store only, no C API (optional-feature build check)",
+      "inherits": "windows-msvc",
+      "cacheVariables": {
+        "COMPRESSORYTA_ENABLE_LZ4": "OFF", "COMPRESSORYTA_ENABLE_ZSTD": "OFF", "COMPRESSORYTA_ENABLE_DEFLATE": "OFF",
+        "COMPRESSORYTA_ENABLE_C_API": "OFF", "COMPRESSORYTA_BUILD_BENCHMARKS": "OFF"
+      }
+    },
+    {
+      "name": "windows-clang-cl",
+      "displayName": "Windows x64 / clang-cl",
+      "inherits": "windows-msvc",
+      "cacheVariables": { "CMAKE_C_COMPILER": "clang-cl", "CMAKE_CXX_COMPILER": "clang-cl" }
+    },
+    {
+      "name": "linux-gcc",
+      "displayName": "Linux / GCC 14+",
+      "inherits": "base",
+      "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Linux" },
+      "cacheVariables": { "CMAKE_C_COMPILER": "gcc", "CMAKE_CXX_COMPILER": "g++" }
+    },
+    {
+      "name": "linux-clang",
+      "displayName": "Linux / Clang 18+",
+      "inherits": "base",
+      "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Linux" },
+      "cacheVariables": { "CMAKE_C_COMPILER": "clang", "CMAKE_CXX_COMPILER": "clang++" }
+    },
+    {
+      "name": "linux-gcc-shared",
+      "displayName": "Linux / GCC / shared",
+      "inherits": "linux-gcc",
+      "cacheVariables": { "COMPRESSORYTA_BUILD_SHARED": "ON", "COMPRESSORYTA_BUILD_STATIC": "OFF" }
+    },
+    {
+      "name": "linux-clang-asan",
+      "displayName": "Linux / Clang / ASan + UBSan",
+      "inherits": "linux-clang",
+      "cacheVariables": { "COMPRESSORYTA_ENABLE_SANITIZERS": "ON", "COMPRESSORYTA_BUILD_BENCHMARKS": "OFF" }
+    },
+    {
+      "name": "macos-clang",
+      "displayName": "macOS / AppleClang",
+      "inherits": "base",
+      "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Darwin" }
+    }
+  ],
+  "buildPresets": [
+    { "name": "windows-msvc-debug", "configurePreset": "windows-msvc", "configuration": "Debug" },
+    { "name": "windows-msvc-release", "configurePreset": "windows-msvc", "configuration": "Release" },
+    { "name": "windows-msvc-shared-debug", "configurePreset": "windows-msvc-shared", "configuration": "Debug" },
+    { "name": "windows-msvc-shared-release", "configurePreset": "windows-msvc-shared", "configuration": "Release" },
+    { "name": "windows-msvc-asan-debug", "configurePreset": "windows-msvc-asan", "configuration": "Debug" },
+    { "name": "windows-msvc-minimal-debug", "configurePreset": "windows-msvc-minimal", "configuration": "Debug" },
+    { "name": "windows-clang-cl-debug", "configurePreset": "windows-clang-cl", "configuration": "Debug" },
+    { "name": "linux-gcc-debug", "configurePreset": "linux-gcc", "configuration": "Debug" },
+    { "name": "linux-gcc-release", "configurePreset": "linux-gcc", "configuration": "Release" },
+    { "name": "linux-gcc-shared-release", "configurePreset": "linux-gcc-shared", "configuration": "Release" },
+    { "name": "linux-clang-debug", "configurePreset": "linux-clang", "configuration": "Debug" },
+    { "name": "linux-clang-asan-debug", "configurePreset": "linux-clang-asan", "configuration": "Debug" },
+    { "name": "macos-clang-debug", "configurePreset": "macos-clang", "configuration": "Debug" },
+    { "name": "macos-clang-release", "configurePreset": "macos-clang", "configuration": "Release" }
+  ],
+  "testPresets": [
+    { "name": "windows-msvc-debug", "configurePreset": "windows-msvc", "configuration": "Debug", "output": { "outputOnFailure": true } },
+    { "name": "windows-msvc-release", "configurePreset": "windows-msvc", "configuration": "Release", "output": { "outputOnFailure": true } },
+    { "name": "windows-msvc-shared-debug", "configurePreset": "windows-msvc-shared", "configuration": "Debug", "output": { "outputOnFailure": true } },
+    { "name": "windows-msvc-shared-release", "configurePreset": "windows-msvc-shared", "configuration": "Release", "output": { "outputOnFailure": true } },
+    { "name": "windows-msvc-asan-debug", "configurePreset": "windows-msvc-asan", "configuration": "Debug", "output": { "outputOnFailure": true } },
+    { "name": "windows-msvc-minimal-debug", "configurePreset": "windows-msvc-minimal", "configuration": "Debug", "output": { "outputOnFailure": true } },
+    { "name": "windows-clang-cl-debug", "configurePreset": "windows-clang-cl", "configuration": "Debug", "output": { "outputOnFailure": true } },
+    { "name": "linux-gcc-debug", "configurePreset": "linux-gcc", "configuration": "Debug", "output": { "outputOnFailure": true } },
+    { "name": "linux-gcc-release", "configurePreset": "linux-gcc", "configuration": "Release", "output": { "outputOnFailure": true } },
+    { "name": "linux-gcc-shared-release", "configurePreset": "linux-gcc-shared", "configuration": "Release", "output": { "outputOnFailure": true } },
+    { "name": "linux-clang-debug", "configurePreset": "linux-clang", "configuration": "Debug", "output": { "outputOnFailure": true } },
+    { "name": "linux-clang-asan-debug", "configurePreset": "linux-clang-asan", "configuration": "Debug", "output": { "outputOnFailure": true } },
+    { "name": "macos-clang-debug", "configurePreset": "macos-clang", "configuration": "Debug", "output": { "outputOnFailure": true } }
+  ]
+}
