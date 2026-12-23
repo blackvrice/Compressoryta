@@ -87,11 +87,10 @@ jobs:
           sudo apt-get install -y ninja-build g++-14 clang-19 libclang-rt-19-dev zstd lz4 gzip
           sudo update-alternatives --install /usr/bin/g++ g++ /usr/bin/g++-14 100
           sudo update-alternatives --install /usr/bin/gcc gcc /usr/bin/gcc-14 100
-          sudo update-alternatives --install /usr/bin/clang++ clang++ /usr/bin/clang++-19 100
-          sudo update-alternatives --install /usr/bin/clang clang /usr/bin/clang-19 100
       - uses: actions/setup-python@v5
         with: { python-version: "3.14" }
-      - run: cmake --preset ${{ matrix.preset }}
+      # 러너의 기본 clang 은 18 이다 (update-alternatives 로 바뀌지 않는다) — 컴파일러를 직접 지정한다
+      - run: cmake --preset ${{ matrix.preset }} ${{ startsWith(matrix.preset, 'linux-clang') && '-DCMAKE_C_COMPILER=clang-19 -DCMAKE_CXX_COMPILER=clang++-19' || '' }}
       - run: cmake --build --preset ${{ matrix.preset }}-${{ matrix.config }}
       - run: ctest --preset ${{ matrix.preset }}-${{ matrix.config }} --output-on-failure
 
